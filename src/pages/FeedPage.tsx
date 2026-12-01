@@ -1,4 +1,5 @@
 import type { TireType } from "../data/tireTypes"
+import { publicAsset } from "../media"
 import { TireMedia } from "../components/TireMedia"
 
 interface FeedPageProps {
@@ -65,12 +66,12 @@ export function FeedPage({ tires, selectedId, onSelect, onToggleLike, onDelete, 
 					aria-label={tire.isLiked ? "Убрать лайк" : "Поставить лайк"}
 				>
 					<span className="like-icon">
-						<img src={tire.isLiked ? "/icons/like-active.png" : "/icons/like.png"} alt="Лайк" />
+						<img src={publicAsset(tire.isLiked ? "icons/like-active.png" : "icons/like.png")} alt="Лайк" />
 					</span>
 					<span>{tire.likesCount}</span>
 				</button>
 				<button type="button" className="next-btn" onClick={nextTire} disabled={loading || tires.length < 2} aria-label="Следующая шина">
-					<img src="/icons/next.png" alt="Следующая" />
+					<img src={publicAsset("icons/next.png")} alt="Следующая" />
 				</button>
 				{isAuthenticated && tire.isOwner && (
 					<button

@@ -26,3 +26,10 @@ lerna-debug.log*
 
 # macOS
 .DS_Store
+
+# Локальные HTTPS-сертификаты mkcert (приватный ключ не публиковать)
+cert.crt
+cert.key
+
+# Сгенерированные исходники иконок
+/vibe_images

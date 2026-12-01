@@ -14,7 +14,7 @@ body {
 	font-family: "Inter", Arial, sans-serif;
 	background-color: #fff;
 	color: #383838;
-	max-width: 480px;
+	width: 100%;
 	margin: 0 auto;
 	padding-bottom: 92px;
 }
@@ -699,5 +699,68 @@ img.media-preview {
 @keyframes spin {
 	to {
 		transform: rotate(360deg);
+	}
+}
+
+@media (max-width: 480px) {
+	.page-title {
+		padding-top: 20px;
+		font-size: 1.5em;
+	}
+	.add-form-card {
+		padding: 20px;
+	}
+	.feed-fields span {
+		font-size: 11px;
+		white-space: normal;
+	}
+}
+
+@media (min-width: 600px) {
+	.tile-grid {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 12px;
+		padding: 16px;
+	}
+}
+
+@media (min-width: 768px) {
+	.bottom-nav {
+		max-width: 720px;
+		border-radius: 16px 16px 0 0;
+	}
+	.feed-container,
+	.feed-empty {
+		max-width: 540px;
+		margin: 0 auto;
+	}
+	.filter-form {
+		max-width: 720px;
+		margin: 0 auto;
+	}
+	.form-page {
+		max-width: 560px;
+		margin: 0 auto;
+	}
+	.add-form-card {
+		max-width: 640px;
+		margin: 0 auto;
+	}
+}
+
+@media (min-width: 900px) {
+	.tile-grid {
+		grid-template-columns: repeat(4, 1fr);
+	}
+	.tire-type-card .media-fallback {
+		height: 180px;
+	}
+}
+
+@media (min-width: 1200px) {
+	.tile-grid {
+		grid-template-columns: repeat(5, 1fr);
+		max-width: 1280px;
+		margin: 0 auto;
 	}
 }

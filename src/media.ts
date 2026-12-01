@@ -1,5 +1,10 @@
-export const DEFAULT_IMAGE = "/default.jpg"
-export const DEFAULT_VIDEO = "/default.MOV"
+// BASE_URL учитывает base из vite.config (на GitHub Pages приложение живёт в подпапке).
+export function publicAsset(path: string): string {
+	return `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`
+}
+
+export const DEFAULT_IMAGE = publicAsset("default.jpg")
+export const DEFAULT_VIDEO = publicAsset("default.MOV")
 
 export function toMediaProxyUrl(url: string | null | undefined): string {
 	if (!url) return ""

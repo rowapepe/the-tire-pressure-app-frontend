@@ -1,4 +1,5 @@
 import type { TireType } from "../data/tireTypes"
+import { publicAsset } from "../media"
 import { TireMedia } from "./TireMedia"
 
 interface TireCardProps {
@@ -33,7 +34,7 @@ export function TireCard({ tire, onOpen, onToggleLike, onDelete, isAuthenticated
 					disabled={loading}
 					aria-label={tire.isLiked ? "Убрать лайк" : "Поставить лайк"}
 				>
-					<img src={tire.isLiked ? "/icons/like-active.png" : "/icons/like.png"} alt="" />
+					<img src={publicAsset(tire.isLiked ? "icons/like-active.png" : "icons/like.png")} alt="" />
 				</button>
 				{isAuthenticated && tire.isOwner && (
 					<button type="button" className="card-delete" onClick={onDelete} disabled={loading}>

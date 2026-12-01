@@ -1,6 +1,7 @@
 import { StrictMode } from "react"
 import { Provider } from "react-redux"
 import { createRoot } from "react-dom/client"
+import { registerSW } from "virtual:pwa-register"
 import "bootstrap/dist/css/bootstrap.min.css"
 import "./styles.css"
 import App from "./App"
@@ -13,3 +14,7 @@ createRoot(document.getElementById("root")!).render(
 		</Provider>
 	</StrictMode>
 )
+
+if ("serviceWorker" in navigator) {
+	registerSW()
+}
