@@ -1,4 +1,4 @@
-# Лабораторная работа №6. Redux Toolkit, авторизация и API
+# Лабораторная работа №7. PWA, GH Pages, HTTPS
 
 ## Страницы приложения
 
@@ -114,4 +114,3 @@ export const api = client.api
 ```ts
 const { data } = await api.usersControllerLogin({ login, password })
 ```
-

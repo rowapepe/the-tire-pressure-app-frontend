@@ -78,7 +78,7 @@ define(['./workbox-7e5eb42b'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "/the-tire-pressure-app-frontend/index.html",
-    "revision": "0.msrsaeh0b6"
+    "revision": "0.hqlth1kko58"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/the-tire-pressure-app-frontend/index.html"), {
