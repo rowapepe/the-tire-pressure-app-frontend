@@ -14,3 +14,4 @@ SPA проекта по курсу «Разработка интернет-пр�
 - [lab5-react](https://github.com/rowapepe/the-tire-pressure-app-frontend/tree/lab5-react) — базовое SPA на React
 - [lab6-auth-redux](https://github.com/rowapepe/the-tire-pressure-app-frontend/tree/lab6-auth-redux) — Redux, авторизация и API
 - [lab7-pwa-deploy](https://github.com/rowapepe/the-tire-pressure-app-frontend/tree/lab7-pwa-deploy) — PWA, GitHub Pages, HTTPS
+- [dz-pagination-index](https://github.com/rowapepe/the-tire-pressure-app-frontend/tree/dz-pagination-index) — пагинация и индексы
