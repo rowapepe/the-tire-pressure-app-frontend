@@ -3,9 +3,11 @@ import { publicAsset } from "../media"
 import { TireMedia } from "../components/TireMedia"
 
 interface FeedPageProps {
-	tires: TireType[]
-	selectedId: number | null
-	onSelect: (id: number | null) => void
+	tire: TireType | null
+	position: number
+	size: number
+	round: number
+	onNext: () => void
 	onToggleLike: (tire: TireType) => void
 	onDelete: (id: number) => void
 	isAuthenticated: boolean
@@ -13,34 +15,23 @@ interface FeedPageProps {
 	error: string | null
 }
 
-export function FeedPage({ tires, selectedId, onSelect, onToggleLike, onDelete, isAuthenticated, loading, error }: FeedPageProps) {
-	if (!tires.length) {
+export function FeedPage({ tire, position, size, round, onNext, onToggleLike, onDelete, isAuthenticated, loading, error }: FeedPageProps) {
+	if (!tire) {
 		return (
 			<section className="feed-empty">
-				<p>{error ?? "Нет доступных шин."}</p>
+				<p>{loading ? "Формируем ленту…" : (error ?? "Нет доступных шин.")}</p>
 			</section>
 		)
-	}
-
-	const foundIndex = selectedId === null ? 0 : tires.findIndex((item) => item.id === selectedId)
-	const currentIndex = foundIndex >= 0 ? foundIndex : 0
-	const tire = tires[currentIndex]
-
-	const nextTire = () => {
-		const next = tires[(currentIndex + 1) % tires.length]
-		if (next) onSelect(next.id)
-	}
-
-	const deleteCurrent = () => {
-		const remaining = tires.filter((item) => item.id !== tire.id)
-		const next = remaining[currentIndex] ?? remaining[0] ?? null
-		onDelete(tire.id)
-		onSelect(next ? next.id : null)
 	}
 
 	return (
 		<section className="feed-container">
 			<TireMedia tire={tire} mode="video" />
+			{size > 0 && (
+				<span className="feed-counter" title={`Набор ленты №${round}`}>
+					{position} / {size}
+				</span>
+			)}
 			<div className="feed-overlay">
 				<div className="feed-text">
 					<h2>{tire.title}</h2>
@@ -70,14 +61,14 @@ export function FeedPage({ tires, selectedId, onSelect, onToggleLike, onDelete, 
 					</span>
 					<span>{tire.likesCount}</span>
 				</button>
-				<button type="button" className="next-btn" onClick={nextTire} disabled={loading || tires.length < 2} aria-label="Следующая шина">
+				<button type="button" className="next-btn" onClick={onNext} disabled={loading} aria-label="Следующая шина">
 					<img src={publicAsset("icons/next.png")} alt="Следующая" />
 				</button>
 				{isAuthenticated && tire.isOwner && (
 					<button
 						type="button"
 						className="next-btn delete-btn"
-						onClick={deleteCurrent}
+						onClick={() => onDelete(tire.id)}
 						disabled={loading}
 						aria-label="Удалить шину"
 					>

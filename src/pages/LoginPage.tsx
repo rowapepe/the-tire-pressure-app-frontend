@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { api, type UserResponseDto } from "../api"
 import { getApiErrorMessage } from "../api/http"
 import type { AppDispatch, RootState } from "../store/store"
+import { reloadFeedItem } from "../store/feedSlice"
 import { fetchTires } from "../store/tiresSlice"
 import { setAuthError, setAuthLoading, setUser } from "../store/userSlice"
 
@@ -35,6 +36,7 @@ export function LoginPage({ onLoggedIn, onGuest }: LoginPageProps) {
 			})
 			dispatch(setUser(data.login))
 			dispatch(fetchTires())
+			dispatch(reloadFeedItem())
 			onLoggedIn()
 		} catch (caught) {
 			dispatch(setAuthError(getApiErrorMessage(caught, "Не удалось авторизоваться")))

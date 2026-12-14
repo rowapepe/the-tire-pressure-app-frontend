@@ -2,7 +2,8 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 
 import { api } from "../api"
 import { getApiErrorMessage } from "../api/http"
-import { filterMockTires, mapTire, type TireType } from "../data/tireTypes"
+import { mapTire, PAGE_SIZE, paginateMockTires, type TireType } from "../data/tireTypes"
+import { logout } from "./userSlice"
 import type { RootState } from "./store"
 
 export type DataSource = "api" | "mock" | "empty"
@@ -12,23 +13,31 @@ interface TiresState {
 	loading: boolean
 	error: string | null
 	source: DataSource
+	currentPage: number
+	totalPages: number
+	total: number
 }
 
 const initialState: TiresState = {
 	items: [],
 	loading: false,
 	error: null,
-	source: "empty"
+	source: "empty",
+	currentPage: 1,
+	totalPages: 0,
+	total: 0
 }
 
 interface FetchTiresResult {
 	items: TireType[]
+	total: number
+	totalPages: number
 	source: "api"
 }
 
 interface FetchTiresError {
 	message: string
-	mock: TireType[] | null
+	mock: { items: TireType[]; total: number; totalPages: number } | null
 	isGuest: boolean
 }
 
@@ -50,18 +59,26 @@ export const fetchTires = createAsyncThunk<FetchTiresResult, void, { state: Root
 	"tires/fetchTires",
 	async (_, { getState, rejectWithValue }) => {
 		const state = getState()
+		const { currentPage } = state.tires
 		try {
 			const response = await api.tireTypesControllerGetAllTireTypes({
 				radiusMin: state.filters.radiusMin,
-				radiusMax: state.filters.radiusMax
+				radiusMax: state.filters.radiusMax,
+				page: currentPage,
+				limit: PAGE_SIZE
 			})
 
-			return { items: response.data.map(mapTire), source: "api" }
+			return {
+				items: response.data.data.map(mapTire),
+				total: response.data.total,
+				totalPages: response.data.totalPages,
+				source: "api"
+			}
 		} catch (error) {
 			const isGuest = !state.user.isAuthenticated
 			return rejectWithValue({
 				message: getApiErrorMessage(error, "Не удалось загрузить шины"),
-				mock: isGuest ? filterMockTires(state.filters) : null,
+				mock: isGuest ? paginateMockTires(state.filters, currentPage) : null,
 				isGuest
 			})
 		}
@@ -119,20 +136,17 @@ export const deleteTire = createAsyncThunk<number, number, { rejectValue: string
 	}
 })
 
-interface LikeResult {
+export interface LikeResult {
 	id: number
 	likesCount: number
 	isLiked: boolean
 }
 
-export const toggleTireLike = createAsyncThunk<LikeResult, number, { state: RootState; rejectValue: string }>(
+export const toggleTireLike = createAsyncThunk<LikeResult, Pick<TireType, "id" | "isLiked">, { rejectValue: string }>(
 	"tires/toggleTireLike",
-	async (id, { getState, rejectWithValue }) => {
-		const tire = getState().tires.items.find((item) => item.id === id)
-		if (!tire) return rejectWithValue("Шина не найдена")
-
+	async ({ id, isLiked }, { rejectWithValue }) => {
 		try {
-			const response = await api.tireTypesControllerSetLike(id, { like: tire.isLiked ? 0 : 1 })
+			const response = await api.tireTypesControllerSetLike(id, { like: isLiked ? 0 : 1 })
 			return { id, likesCount: response.data.likesCount, isLiked: response.data.isLiked === 1 }
 		} catch (error) {
 			return rejectWithValue(getApiErrorMessage(error, "Не удалось изменить лайк"))
@@ -152,6 +166,9 @@ const tiresSlice = createSlice({
 		},
 		clearTiresError(state) {
 			state.error = null
+		},
+		setCurrentPage(state, action: PayloadAction<number>) {
+			state.currentPage = Math.max(1, action.payload)
 		}
 	},
 	extraReducers: (builder) => {
@@ -163,17 +180,23 @@ const tiresSlice = createSlice({
 			.addCase(fetchTires.fulfilled, (state, action) => {
 				state.loading = false
 				state.items = action.payload.items
+				state.total = action.payload.total
+				state.totalPages = action.payload.totalPages
 				state.source = action.payload.source
 			})
 			.addCase(fetchTires.rejected, (state, action) => {
 				state.loading = false
 				if (action.payload?.mock) {
-					state.items = action.payload.mock
+					state.items = action.payload.mock.items
+					state.total = action.payload.mock.total
+					state.totalPages = action.payload.mock.totalPages
 					state.source = "mock"
 					state.error = "Бэкенд недоступен — показаны mock-данные (режим гостя)."
 				} else {
 					if (state.source === "mock") {
 						state.items = []
+						state.total = 0
+						state.totalPages = 0
 						state.source = "empty"
 					}
 					state.error = action.payload?.message ?? action.error.message ?? "Не удалось загрузить шины"
@@ -222,7 +245,9 @@ const tiresSlice = createSlice({
 			})
 			.addCase(deleteTire.fulfilled, (state, action) => {
 				state.loading = false
+				const before = state.items.length
 				state.items = state.items.filter((item) => item.id !== action.payload)
+				if (state.items.length < before) state.total = Math.max(0, state.total - 1)
 			})
 			.addCase(deleteTire.rejected, (state, action) => {
 				state.loading = false
@@ -245,8 +270,12 @@ const tiresSlice = createSlice({
 				state.loading = false
 				state.error = action.payload ?? "Не удалось изменить лайк"
 			})
+
+			.addCase(logout, (state) => {
+				state.currentPage = 1
+			})
 	}
 })
 
-export const { toggleMockLike, clearTiresError } = tiresSlice.actions
+export const { toggleMockLike, clearTiresError, setCurrentPage } = tiresSlice.actions
 export default tiresSlice.reducer

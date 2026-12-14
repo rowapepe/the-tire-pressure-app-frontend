@@ -24,10 +24,6 @@ export const DEFAULT_FILTERS: TireFilters = {
 	radiusMax: 22
 }
 
-/**
- * Mock-коллекция используется только в режиме гостя и только тогда,
- * когда запрос к бэкенду завершился ошибкой.
- */
 export const TIRE_TYPES_MOCK: TireType[] = [
 	{
 		id: 1,
@@ -96,8 +92,19 @@ export const TIRE_TYPES_MOCK: TireType[] = [
 	}
 ]
 
+export const PAGE_SIZE = 12
+
 export function filterMockTires(filters: TireFilters): TireType[] {
 	return TIRE_TYPES_MOCK.filter((tire) => tire.radius >= filters.radiusMin && tire.radius <= filters.radiusMax)
+}
+
+export function paginateMockTires(filters: TireFilters, page: number, limit = PAGE_SIZE) {
+	const filtered = filterMockTires(filters)
+	return {
+		items: filtered.slice((page - 1) * limit, page * limit),
+		total: filtered.length,
+		totalPages: Math.ceil(filtered.length / limit)
+	}
 }
 
 export function mapTire(dto: TireTypeResponseDto): TireType {

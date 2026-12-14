@@ -28,6 +28,36 @@ export interface TireTypeResponseDto {
   formedAt: string | null;
 }
 
+export interface TireTypePageResponseDto {
+  /** Общее количество услуг, подходящих под фильтр */
+  total: number;
+  /** Текущая страница */
+  page: number;
+  /** Размер страницы */
+  limit: number;
+  /** Количество страниц */
+  totalPages: number;
+  /** Услуги текущей страницы */
+  data: TireTypeResponseDto[];
+}
+
+export interface FeedSetResponseDto {
+  /** Номер набора ленты в текущей сессии (1, 2, 3…) */
+  round: number;
+  /** Количество карточек в наборе */
+  size: number;
+}
+
+export interface FeedSetItemResponseDto {
+  /** Порядковый номер карточки в наборе (1…size) */
+  position: number;
+  /** Количество карточек в наборе */
+  size: number;
+  /** Номер набора ленты */
+  round: number;
+  item: TireTypeResponseDto;
+}
+
 export interface PublishTireTypeDto {
   /**
    * @minLength 1
@@ -271,11 +301,11 @@ export class Api<
 > extends HttpClient<SecurityDataType> {
   api = {
     /**
-     * @description Публичный метод. Возвращает опубликованные услуги, фильтр по радиусу. С кукой дополнительно заполняет isLiked и isOwner.
+     * @description Публичный метод. Возвращает страницу опубликованных услуг (page — номер страницы с 1, limit — размер, не более 100, по умолчанию 10), фильтр по радиусу. В ответе total — общее количество подходящих услуг. С кукой дополнительно заполняет isLiked и isOwner.
      *
      * @tags tire_types
      * @name TireTypesControllerGetAllTireTypes
-     * @summary Список услуг с фильтром
+     * @summary Список услуг с фильтром и пагинацией
      * @request GET:/api/tire_types
      */
     tireTypesControllerGetAllTireTypes: (
@@ -290,10 +320,21 @@ export class Api<
          * @max 22
          */
         radiusMax?: number;
+        /**
+         * Номер страницы, начиная с 1
+         * @min 1
+         */
+        page?: number;
+        /**
+         * Количество услуг на странице (не более 100)
+         * @min 1
+         * @max 100
+         */
+        limit?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.request<TireTypeResponseDto[], any>({
+      this.request<TireTypePageResponseDto, any>({
         path: `/api/tire_types`,
         method: "GET",
         query: query,
@@ -336,6 +377,41 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Публичный метод, вызывается при загрузке приложения и после просмотра всего набора. Для гостевой сессии (кука feedSessionId, создаётся автоматически) в Redis сохраняется случайный набор из 100 неповторяющихся опубликованных услуг с порядковыми номерами. Новый набор не содержит карточек предыдущего.
+     *
+     * @tags tire_types
+     * @name TireTypesControllerCreateFeedSet
+     * @summary Сформировать набор ленты в Redis
+     * @request POST:/api/tire_types/feed_set
+     */
+    tireTypesControllerCreateFeedSet: (params: RequestParams = {}) =>
+      this.request<FeedSetResponseDto, void>({
+        path: `/api/tire_types/feed_set`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Публичный метод. Возвращает карточку с номером position (1…100) из набора ленты гостевой сессии в Redis. Если набора нет, он формируется. С кукой авторизации заполняет isLiked и isOwner.
+     *
+     * @tags tire_types
+     * @name TireTypesControllerGetFeedSetItem
+     * @summary Карточка набора ленты по порядковому номеру
+     * @request GET:/api/tire_types/feed_set/{position}
+     */
+    tireTypesControllerGetFeedSetItem: (
+      position: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<FeedSetItemResponseDto, void>({
+        path: `/api/tire_types/feed_set/${position}`,
+        method: "GET",
         format: "json",
         ...params,
       }),

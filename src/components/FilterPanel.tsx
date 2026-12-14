@@ -1,7 +1,7 @@
 import { Button } from "react-bootstrap"
 import { useDispatch, useSelector } from "react-redux"
 
-import { fetchTires } from "../store/tiresSlice"
+import { fetchTires, setCurrentPage } from "../store/tiresSlice"
 import { setRadiusMax, setRadiusMin } from "../store/filtersSlice"
 import type { AppDispatch, RootState } from "../store/store"
 
@@ -19,6 +19,7 @@ export function FilterPanel({ resultCount, loading }: FilterPanelProps) {
 			className="filter-form"
 			onSubmit={(event) => {
 				event.preventDefault()
+				dispatch(setCurrentPage(1))
 				dispatch(fetchTires())
 			}}
 		>
@@ -53,7 +54,7 @@ export function FilterPanel({ resultCount, loading }: FilterPanelProps) {
 			<Button type="submit" className="filter-btn" disabled={loading}>
 				{loading ? "Загрузка…" : "Найти"}
 			</Button>
-			<p className="filter-result">Найдено: {resultCount}</p>
+			<p className="filter-result">Найдено: {resultCount.toLocaleString("ru-RU")}</p>
 		</form>
 	)
 }

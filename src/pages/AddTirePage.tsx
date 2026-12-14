@@ -96,9 +96,7 @@ export function AddTirePage({ onCreated, onRequireLogin }: AddTirePageProps) {
 				setForm((current) => ({ ...current, image: null, video: null }))
 				setImagePreview(null)
 				setVideoPreview(null)
-			} catch {
-				// ошибка уже записана в state.tires.error
-			}
+			} catch {}
 			return
 		}
 
@@ -119,9 +117,7 @@ export function AddTirePage({ onCreated, onRequireLogin }: AddTirePageProps) {
 			await dispatch(publishTire({ id: draft.id, title, description, optimalPressure, radius })).unwrap()
 			await dispatch(fetchTires())
 			onCreated()
-		} catch {
-			// ошибка уже записана в state.tires.error
-		}
+		} catch {}
 	}
 
 	const imageSrc = imagePreview ?? (draft ? toMediaProxyUrl(draft.imageUrl) || DEFAULT_IMAGE : DEFAULT_IMAGE)
@@ -138,12 +134,7 @@ export function AddTirePage({ onCreated, onRequireLogin }: AddTirePageProps) {
 						<div className="media-controls">
 							{!draft && (
 								<>
-									<button
-										type="button"
-										className="media-btn"
-										onClick={() => imageInputRef.current?.click()}
-										disabled={loading}
-									>
+									<button type="button" className="media-btn" onClick={() => imageInputRef.current?.click()} disabled={loading}>
 										Обновить
 									</button>
 									<input
@@ -167,12 +158,7 @@ export function AddTirePage({ onCreated, onRequireLogin }: AddTirePageProps) {
 						<div className="media-controls">
 							{!draft && (
 								<>
-									<button
-										type="button"
-										className="media-btn"
-										onClick={() => videoInputRef.current?.click()}
-										disabled={loading}
-									>
+									<button type="button" className="media-btn" onClick={() => videoInputRef.current?.click()} disabled={loading}>
 										Обновить
 									</button>
 									<input
@@ -194,16 +180,7 @@ export function AddTirePage({ onCreated, onRequireLogin }: AddTirePageProps) {
 
 				<div className="text-block">
 					<label htmlFor="title">Название</label>
-					<input
-						id="title"
-						name="title"
-						type="text"
-						maxLength={100}
-						required
-						value={form.title}
-						onChange={updateText}
-						disabled={loading}
-					/>
+					<input id="title" name="title" type="text" maxLength={100} required value={form.title} onChange={updateText} disabled={loading} />
 
 					{draft && (
 						<>

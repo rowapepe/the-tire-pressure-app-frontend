@@ -9,6 +9,7 @@ import { AddTirePage } from "./pages/AddTirePage"
 import { FeedPage } from "./pages/FeedPage"
 import { LoginPage } from "./pages/LoginPage"
 import { TilePage } from "./pages/TilePage"
+import { createFeedSet, nextFeedItem, reloadFeedItem, showInFeed } from "./store/feedSlice"
 import type { AppDispatch, RootState } from "./store/store"
 import { deleteTire, fetchTires, toggleMockLike, toggleTireLike } from "./store/tiresSlice"
 import { logout, setAuthLoading } from "./store/userSlice"
@@ -22,16 +23,17 @@ const PAGE_TITLES: Record<Page, string> = {
 
 function App() {
 	const dispatch = useDispatch<AppDispatch>()
-	const { items, loading, error, source } = useSelector((state: RootState) => state.tires)
+	const { loading, error, source } = useSelector((state: RootState) => state.tires)
+	const feed = useSelector((state: RootState) => state.feed)
 	const { username, isAuthenticated, loading: authLoading } = useSelector((state: RootState) => state.user)
 
 	const [page, setPage] = useState<Page>("feed")
-	const [feedId, setFeedId] = useState<number | null>(null)
 	const initialFetchStarted = useRef(false)
 
 	useEffect(() => {
 		if (initialFetchStarted.current) return
 		initialFetchStarted.current = true
+		dispatch(createFeedSet())
 		dispatch(fetchTires())
 	}, [dispatch])
 
@@ -39,7 +41,7 @@ function App() {
 		document.title = PAGE_TITLES[page]
 	}, [page])
 
-	const busy = loading || authLoading
+	const busy = loading || authLoading || feed.loading
 
 	const handleNavigate = (next: Page) => {
 		if (next === "add" && !isAuthenticated) {
@@ -58,35 +60,43 @@ function App() {
 		}
 		dispatch(logout())
 		dispatch(fetchTires())
-		setFeedId(null)
+		dispatch(reloadFeedItem())
 		setPage("feed")
 	}
 
 	const handleToggleLike = (tire: TireType) => {
 		if (isAuthenticated) {
-			dispatch(toggleTireLike(tire.id))
+			dispatch(toggleTireLike(tire))
 		} else {
 			dispatch(toggleMockLike(tire.id))
 		}
 	}
 
-	const handleOpenInFeed = (id: number) => {
-		setFeedId(id)
+	const handleOpenInFeed = (tire: TireType) => {
+		dispatch(showInFeed(tire))
 		setPage("feed")
+	}
+
+	const handleDeleteFromFeed = async (id: number) => {
+		await dispatch(deleteTire(id))
+		dispatch(nextFeedItem())
+		dispatch(fetchTires())
 	}
 
 	return (
 		<main>
 			{page === "feed" && (
 				<FeedPage
-					tires={items}
-					selectedId={feedId}
-					onSelect={setFeedId}
+					tire={feed.current}
+					position={feed.position}
+					size={feed.size}
+					round={feed.round}
+					onNext={() => dispatch(nextFeedItem())}
 					onToggleLike={handleToggleLike}
-					onDelete={(id) => dispatch(deleteTire(id))}
+					onDelete={handleDeleteFromFeed}
 					isAuthenticated={isAuthenticated}
 					loading={busy}
-					error={error}
+					error={feed.error ?? error}
 				/>
 			)}
 
